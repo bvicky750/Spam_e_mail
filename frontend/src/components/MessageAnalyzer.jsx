@@ -6,17 +6,30 @@ import {
   AlertTriangle,
   WifiOff,
   CornerDownLeft,
+  Sparkles,
 } from 'lucide-react';
 import { MAX_MESSAGE_LENGTH } from '../config.js';
 
 const EXAMPLE_MESSAGES = [
   {
-    label: 'Spam sample',
+    label: 'Prize scam',
+    tone: 'spam',
     text: 'URGENT! You have won a $1,000 gift card. Claim now at http://example-prize.invalid before midnight!',
   },
   {
-    label: 'Legitimate sample',
+    label: 'Bank phishing',
+    tone: 'spam',
+    text: 'FINAL NOTICE: Your account has been suspended. Verify your identity immediately by calling 0800-000-1234 to claim your refund.',
+  },
+  {
+    label: 'Personal SMS',
+    tone: 'ham',
     text: 'Hey, are we still meeting for coffee at 3pm today? Let me know if you need me to grab anything.',
+  },
+  {
+    label: 'Delivery note',
+    tone: 'ham',
+    text: 'I am on my way home now, should reach by 6:30 PM. Can you keep the front door unlocked?',
   },
 ];
 
@@ -45,60 +58,67 @@ export default function MessageAnalyzer({
   };
 
   return (
-    <section className="flex flex-col rounded-xl border border-slate-800/90 bg-[#0f172a] p-5 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/25 bg-cyan-500/10 text-cyan-400">
-            <ScanSearch className="h-4 w-4" />
+    <section className="saas-card flex flex-col p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center border-[1.5px] border-[#0A0A0A] bg-[#FAFF38] text-[#0A0A0A]">
+            <ScanSearch className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">Message Analyzer</h2>
-            <p className="text-xs text-slate-400">
-              Evaluated in real time via <code className="font-mono text-cyan-400/90">POST /predict</code>
+            <h2 className="font-editorial text-2xl font-extrabold uppercase text-[#0A0A0A]">
+              SMS Message Input
+            </h2>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-ink-secondary">
+              Live endpoint: <span className="bg-[#0A0A0A] px-1.5 py-0.5 text-[#FAFF38]">POST /predict</span>
             </p>
           </div>
         </div>
 
-        <span className="hidden items-center gap-1 rounded border border-slate-800 bg-slate-900/70 px-2 py-1 font-mono text-[11px] text-slate-500 sm:inline-flex">
-          Ctrl <CornerDownLeft className="h-3 w-3" /> to analyze
+        <span className="hidden items-center gap-1 border border-[#0A0A0A] bg-[#FAF9F6] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#0A0A0A] sm:inline-flex">
+          Ctrl <CornerDownLeft className="h-3 w-3" /> analyze
         </span>
       </div>
 
-      {/* Offline warning banner */}
+      {/* Offline warning */}
       {apiStatus.state === 'offline' && (
         <div
           role="alert"
-          className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200"
+          className="mb-4 flex flex-wrap items-start justify-between gap-3 border-[1.5px] border-[#0A0A0A] bg-[#E61E32] p-3.5 text-xs text-white"
         >
           <div className="flex items-start gap-2.5">
-            <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <WifiOff className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
-              <p className="font-medium text-rose-100">Backend API is currently offline</p>
-              <p className="mt-0.5 text-rose-200/80">
-                Start the FastAPI server to run real predictions with <code className="font-mono">spam_model.pkl</code>.
+              <p className="font-mono text-[11px] font-bold uppercase">
+                Backend API Offline
+              </p>
+              <p className="mt-0.5 font-mono text-[11px] text-white/90">
+                Start your FastAPI server to run real predictions using spam_model.pkl.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onRetryHealth}
-            className="shrink-0 rounded-md border border-rose-400/30 bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium text-rose-100 hover:bg-rose-500/25"
+            className="border border-white bg-[#0A0A0A] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#FAFF38] hover:bg-white hover:text-[#0A0A0A]"
           >
             Retry
           </button>
         </div>
       )}
 
+      {/* Model error warning */}
       {apiStatus.state === 'model_error' && (
         <div
           role="alert"
-          className="mb-4 flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200"
+          className="mb-4 flex items-start gap-2.5 border-[1.5px] border-[#0A0A0A] bg-[#FAFF38] p-3.5 text-xs text-[#0A0A0A]"
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
-            <p className="font-medium text-amber-100">ML model not loaded on server</p>
-            <p className="mt-0.5 text-amber-200/80">
-              {apiStatus.error || 'Ensure model/spam_model.pkl exists and is compatible with your scikit-learn version.'}
+            <p className="font-mono text-[11px] font-bold uppercase">
+              ML model not loaded on server
+            </p>
+            <p className="mt-0.5 font-mono text-[11px]">
+              {apiStatus.error || 'Verify model/spam_model.pkl exists on the backend server.'}
             </p>
           </div>
         </div>
@@ -107,81 +127,85 @@ export default function MessageAnalyzer({
       {/* Textarea */}
       <div className="flex-1">
         <label htmlFor="sms-message-input" className="sr-only">
-          SMS Message Input
+          SMS message text
         </label>
         <textarea
           id="sms-message-input"
-          rows={7}
+          rows={8}
           value={message}
           onChange={(e) => onChangeMessage(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Paste your SMS message here to check whether it is spam or legitimate..."
-          className={`w-full resize-y rounded-lg border bg-[#0b1120] p-4 font-sans text-sm leading-relaxed text-slate-100 placeholder-slate-500 transition-colors focus:outline-none focus:ring-2 ${
+          className={`w-full resize-y rounded-none border-[1.5px] bg-[#FAF9F6] p-4 font-mono text-sm leading-relaxed text-[#0A0A0A] placeholder-ink-muted transition-all focus:bg-white focus:outline-none focus:shadow-brutalSm ${
             validationError || overLimit
-              ? 'border-rose-500/60 focus:border-rose-500 focus:ring-rose-500/20'
-              : 'border-slate-800 focus:border-cyan-500/60 focus:ring-cyan-500/20'
+              ? 'border-[#E61E32]'
+              : 'border-[#0A0A0A]'
           }`}
         />
 
-        {/* Character count & quick fill examples */}
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-slate-500">Fill text:</span>
-            {EXAMPLE_MESSAGES.map((example) => (
-              <button
-                key={example.label}
-                type="button"
-                onClick={() => onChangeMessage(example.text)}
-                className="rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-400 transition-colors hover:border-slate-700 hover:text-cyan-300"
-              >
-                {example.label}
-              </button>
-            ))}
-          </div>
-
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-secondary">
+            <Sparkles className="h-3.5 w-3.5 text-[#0A0A0A]" />
+            Load test text (hits real model)
+          </span>
           <span
-            className={`font-mono text-[11px] tabular-nums ${
+            className={`font-mono text-[11px] font-bold tabular-nums ${
               overLimit
-                ? 'font-semibold text-rose-400'
+                ? 'bg-[#E61E32] px-1.5 py-0.5 text-white'
                 : nearLimit
-                  ? 'text-amber-400'
-                  : 'text-slate-500'
+                  ? 'bg-[#FAFF38] px-1.5 py-0.5 text-[#0A0A0A]'
+                  : 'text-ink-secondary'
             }`}
           >
-            {charCount.toLocaleString()} / {MAX_MESSAGE_LENGTH.toLocaleString()} chars
+            {charCount.toLocaleString()} / {MAX_MESSAGE_LENGTH.toLocaleString()}
           </span>
         </div>
 
-        {/* Inline validation error */}
+        <div className="mt-2 flex flex-wrap gap-2">
+          {EXAMPLE_MESSAGES.map((example) => (
+            <button
+              key={example.label}
+              type="button"
+              onClick={() => onChangeMessage(example.text)}
+              className={`border-[1.5px] border-[#0A0A0A] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-[2px_2px_0px_#0A0A0A] ${
+                example.tone === 'spam'
+                  ? 'bg-[#FFF0F1] text-[#B31222] hover:bg-[#E61E32] hover:text-white'
+                  : 'bg-[#E7F9F0] text-[#086D42] hover:bg-[#0D9B5E] hover:text-white'
+              }`}
+            >
+              {example.label}
+            </button>
+          ))}
+        </div>
+
         {validationError && (
           <p
             role="alert"
-            className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"
+            className="mt-3.5 flex items-center gap-2 border-[1.5px] border-[#0A0A0A] bg-[#FAFF38] px-3.5 py-2.5 font-mono text-xs font-bold text-[#0A0A0A]"
           >
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <AlertTriangle className="h-4 w-4 shrink-0" />
             {validationError}
           </p>
         )}
 
-        {/* API error during prediction */}
         {apiError && (
           <p
             role="alert"
-            className="mt-3 flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
+            className="mt-3.5 flex items-start gap-2 border-[1.5px] border-[#0A0A0A] bg-[#E61E32] px-3.5 py-2.5 font-mono text-xs font-bold text-white"
           >
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{apiError}</span>
           </p>
         )}
       </div>
 
-      {/* Action buttons */}
-      <div className="mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-slate-800/80 pt-4">
+      {/* Actions */}
+      <div className="mt-5 flex flex-wrap items-center justify-end gap-2.5 border-t border-line pt-4">
         <button
           type="button"
           onClick={onClear}
           disabled={!message && !validationError && !apiError}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn-secondary"
         >
           <Trash2 className="h-4 w-4" />
           Clear
@@ -191,7 +215,7 @@ export default function MessageAnalyzer({
           type="button"
           onClick={onAnalyze}
           disabled={isAnalyzing || overLimit}
-          className="inline-flex min-w-[172px] items-center justify-center gap-2 rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primary min-w-[190px]"
         >
           {isAnalyzing ? (
             <>

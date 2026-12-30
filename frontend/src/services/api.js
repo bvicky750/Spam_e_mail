@@ -1,4 +1,15 @@
-import { API_BASE_URL } from '../config.js';
+import { DEFAULT_API_BASE_URL } from '../config.js';
+
+let activeBaseUrl = DEFAULT_API_BASE_URL;
+
+export function setApiBaseUrl(url) {
+  const cleaned = String(url || '').trim().replace(/\/+$/, '');
+  activeBaseUrl = cleaned || DEFAULT_API_BASE_URL;
+}
+
+export function getApiBaseUrl() {
+  return activeBaseUrl;
+}
 
 export class ApiError extends Error {
   constructor(message, { code = 'UNKNOWN', status = null } = {}) {
@@ -32,12 +43,12 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   } catch (err) {
     if (err.name === 'AbortError') {
       throw new ApiError(
-        `Request timed out. Verify the backend is running at ${API_BASE_URL}.`,
+        `Request timed out. Verify the backend is running at ${activeBaseUrl}.`,
         { code: 'TIMEOUT' },
       );
     }
     throw new ApiError(
-      `Unable to reach the SMS Shield API at ${API_BASE_URL}. Make sure the FastAPI backend is running.`,
+      `Unable to reach the SMS Shield API at ${activeBaseUrl}. Make sure the FastAPI backend is running.`,
       { code: 'OFFLINE' },
     );
   } finally {
@@ -48,9 +59,10 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   }
 }
 
-export async function checkHealth(signal) {
+export async function checkHealth(signal, overrideUrl) {
+  const base = overrideUrl ? String(overrideUrl).trim().replace(/\/+$/, '') : activeBaseUrl;
   const response = await fetchWithTimeout(
-    `${API_BASE_URL}/health`,
+    `${base}/health`,
     { method: 'GET', headers: { Accept: 'application/json' }, signal },
     5000,
   );
@@ -81,7 +93,7 @@ export async function checkHealth(signal) {
 
 export async function fetchModelInfo(signal) {
   const response = await fetchWithTimeout(
-    `${API_BASE_URL}/model-info`,
+    `${activeBaseUrl}/model-info`,
     { method: 'GET', headers: { Accept: 'application/json' }, signal },
     6000,
   );
@@ -108,7 +120,7 @@ export async function fetchModelInfo(signal) {
 
 export async function predictMessage(message, signal) {
   const response = await fetchWithTimeout(
-    `${API_BASE_URL}/predict`,
+    `${activeBaseUrl}/predict`,
     {
       method: 'POST',
       headers: {
