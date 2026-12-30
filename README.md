@@ -35,8 +35,6 @@ nammadhan/
 └── README.md
 ```
 
-## Model Details
-
 - **Algorithm:** Complement Naive Bayes (`ComplementNB`)
 - **Feature Extraction:** TF-IDF (`TfidfVectorizer`)
 - **Dataset:** UCI SMS Spam Collection
@@ -48,8 +46,6 @@ No accuracy/precision/recall/F1 metrics are displayed because evaluation reports
 ---
 
 ## Setup & Execution
-
-### Recommended Runtime (Exact Model Parity)
 
 Use **Python 3.12** with `scikit-learn==1.6.1` to match the version used to serialize `spam_model.pkl`.
 
