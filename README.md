@@ -192,3 +192,4 @@ Classifies an SMS message using the loaded ML pipeline.
 ## Privacy
 
 Scan history and statistics are stored exclusively in your browser's `localStorage` under the key `sms_shield_scan_history_v1`. Messages are sent only to your configured FastAPI backend and are never transmitted to third-party services.
+hiii
